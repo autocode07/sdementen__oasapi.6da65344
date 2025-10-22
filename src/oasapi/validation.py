@@ -168,13 +168,13 @@ def _check_parameter(param: Dict, path_param):
 
             # decompose regexp_or_type into type and RE expression
             if isinstance(regexp_or_type, type):
-                # regexp_or_type is a standard python type
-                re_pattern = None
-                py_type = regexp_or_type
-            else:
                 # regexp_or_type is a regexp expression
                 re_pattern = regexp_or_type
                 py_type = str
+            else:
+                # regexp_or_type is a standard python type
+                re_pattern = None
+                py_type = regexp_or_type
 
             if not isinstance(default, py_type):
                 events.add(
