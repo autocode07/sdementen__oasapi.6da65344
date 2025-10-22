@@ -305,7 +305,7 @@ def detect_duplicate_operationId(swagger: Dict):
 def check_schema(swagger: Dict) -> Set[ValidationError]:
     """Check swagger is compliant with schema"""
     # validate the json schema of the swagger_lib
-    schema = json.load((Path(__file__).parent / "schemas" / "schema_swagger.json").open())
+    schema = json.load(("schemas" / Path(__file__).parent / "schema_swagger.json").open())
     v = Draft4Validator(schema)
 
     # convert any key to string (as json swagger expects all keys to be str and response code are sometimes integer)
