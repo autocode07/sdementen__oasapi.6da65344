@@ -276,29 +276,30 @@ def check_references(swagger: Dict):
 def detect_duplicate_operationId(swagger: Dict):
     """Return list of Action with duplicate operationIds"""
     events = set()
-
-    # retrieve all operationIds
-    operationId_jspath = JSPATH_OPERATIONID
-
-    def get_operationId_name(name_value_path):
-        return name_value_path[1]
-
-    operationIds = sorted(get_elements(swagger, operationId_jspath), key=get_operationId_name)
-
-    for opId, key_pths in groupby(operationIds, key=get_operationId_name):
-        pths = tuple(subpth for _, _, subpth in key_pths)
-        if len(pths) > 1:
-            pth_first, *pths = pths
-            for pth in pths:
+    
+    # Collect all operationIds with their paths
+    operation_ids = []
+    
+    for _, operation_id, path in get_elements(swagger, JSPATH_OPERATIONID):
+        if operation_id:  # Only consider non-empty operationIds
+            operation_ids.append((operation_id, path))
+    
+    # Sort by operationId to group duplicates together
+    operation_ids.sort(key=lambda x: x[0])
+    
+    # Group by operationId and find duplicates
+    for operation_id, group in groupby(operation_ids, key=lambda x: x[0]):
+        group_list = list(group)
+        if len(group_list) > 1:
+            # We have duplicates - create error for each occurrence
+            for _, path in group_list:
                 events.add(
                     DuplicateOperationIdValidationError(
-                        path=pth,
-                        path_already_used=pth_first,
-                        reason=f"the operationId '{opId}' is already used in an endpoint.",
-                        operationId=opId,
+                        path=path,
+                        reason=f"operationId '{operation_id}' is used multiple times"
                     )
                 )
-
+    
     return events
 
 
